@@ -81,6 +81,9 @@ const CARDS = [
   ['Visualizações intencionais', 'intenc'], // estes três só existem na aba Engajamento
   ['Duração média da visualização', 'dur'],
   ['Compartilhamentos', 'shares'],
+  ['Retenção de público', 'ret'],
+  ['Engajamento dos espectadores', 'espect'],
+  ['Marcações Gostei', 'gostei'],
   ['Visualizações', 'views'],
 ];
 const titulo = (e) => (e.innerText || '').trim().split('\n')[0].trim();
@@ -105,7 +108,7 @@ function insights() {
   }
   const topo = $('[data-bys-sec=metricas] ul.ytcpAdaptiveCardGridViewModelHost');
   if (topo) topo.classList.add('bys-topo');
-  for (const li of $$('[data-bys-sec=metricas] li:not([data-bys-card]), [data-bys-sec=conteudo] li:not([data-bys-card])')) {
+  for (const li of $$(':is([data-bys-sec=metricas], [data-bys-sec=conteudo], [data-bys-sec=engaj]) li:not([data-bys-card])')) {
     if (!li.querySelector(':scope > yt-card-view-model, :scope > yt-suspense-view-model')) continue;
     const k = chaveDoCard(titulo(li));
     if (k) li.dataset.bysCard = k;
@@ -118,6 +121,8 @@ function insights() {
 // o próprio Studio carrega os dados, e copio os cards prontos. É a única coisa que a extensão carrega por conta própria.
 // shortcut: cópia estática (sem tooltip, período padrão da aba); trocar o período na Visão geral não muda essas três.
 const DO_ENGAJ = ['intenc', 'dur', 'shares'];
+// intencionais vai embaixo de Visualizações; duração e compartilhamentos pra coluna da direita
+const DESTINO = { intenc: 'ul.bys-topo', dur: '[data-bys-sec=engaj] ul.ytcpAdaptiveCardGridViewModelHost', shares: '[data-bys-sec=engaj] ul.ytcpAdaptiveCardGridViewModelHost' };
 let copias = null; // { video, lis }
 let iframe = null; // { video, f, desde, ajustado }
 
@@ -128,9 +133,9 @@ function largarEngajamento() {
 }
 
 function engajamento(video) {
-  const topo = $('ul.bys-topo');
-  if (!topo) return;
-  if (copias?.video === video) return copias.lis.forEach((li) => li.isConnected || topo.append(li)); // o Studio refez a lista
+  if (DO_ENGAJ.some((k) => !$(DESTINO[k]))) return;
+  const repor = (li) => li.isConnected || $(DESTINO[li.dataset.bysCard]).append(li);
+  if (copias?.video === video) return copias.lis.forEach(repor); // o Studio refez a lista
   if (copias || (iframe && iframe.video !== video)) largarEngajamento(); // trocou de vídeo
   if (!iframe) {
     const f = el('iframe', { src: `/video/${video}/analytics/hub_engagement`, class: 'bys-iframe', tabindex: '-1', 'aria-hidden': 'true' });
@@ -150,17 +155,20 @@ function engajamento(video) {
   // antes de copiar, deixo os cards do iframe do tamanho do lugar onde vão ficar, e o gráfico se redesenha
   if (!iframe.ajustado) {
     const larg = (sel) => $(sel)?.getBoundingClientRect().width;
-    const tam = { intenc: larg('[data-bys-card=views]'), dur: larg('[data-bys-card=h60]'), shares: larg('[data-bys-card=h60]') };
+    const direita = larg('[data-bys-sec=engaj] ul.ytcpAdaptiveCardGridViewModelHost');
+    const tam = { intenc: larg('[data-bys-card=views]'), dur: direita, shares: direita && (direita - 16) / 2 };
     const forcar = (e, prop, v) => e.style.setProperty(prop, v, 'important');
     for (const k of DO_ENGAJ) if (tam[k]) forcar(achados[k], 'width', `${tam[k]}px`);
     // mesma altura de gráfico do card de Visualizações
-    achados.intenc.querySelectorAll('.ytcpAplosLineChartChartContainer, ytcp-aplos-line-chart, ytcp-line-chart-view-model').forEach((e) => forcar(e, 'height', '230px'));
-    // nos cards pequenos o gráfico fica do lado do número e espremido na coluna estreita: empilho
-    for (const k of ['dur', 'shares']) {
-      const linha = achados[k].querySelector('.ytLinearLayoutFlexDirectionRow');
-      if (!linha) continue;
+    achados.intenc.querySelectorAll('.ytcpAplosLineChartChartContainer, ytcp-aplos-line-chart, ytcp-line-chart-view-model').forEach((e) => forcar(e, 'height', '170px'));
+    // nos cards pequenos o número ocupa 210px fixos do lado do gráfico: em duração aumento pra 270,
+    // e compartilhamentos (meia coluna, ao lado do gostei) fica com o gráfico embaixo do número
+    const numero = achados.dur.querySelector('.ytLinearLayoutFlexDirectionRow > *');
+    if (numero) forcar(numero, 'flex', '0 0 270px'); // o título cabe numa linha
+    const linha = achados.shares.querySelector('.ytLinearLayoutFlexDirectionRow');
+    if (linha) {
       forcar(linha, 'flex-direction', 'column');
-      for (const filho of linha.children) forcar(filho, 'width', '100%'), forcar(filho, 'flex', '0 0 auto'); // o flex-basis era a largura
+      for (const filho of linha.children) forcar(filho, 'flex', '0 0 auto'), forcar(filho, 'width', '100%');
     }
     iframe.ajustado = Date.now();
     return;
@@ -178,7 +186,7 @@ function engajamento(video) {
   };
   iframe.f.remove();
   iframe = null;
-  copias.lis.forEach((li) => topo.append(li));
+  copias.lis.forEach(repor);
 }
 
 // ---------- Loop ----------

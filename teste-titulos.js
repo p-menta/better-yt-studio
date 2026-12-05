@@ -20,6 +20,9 @@ for (const [titulo, esperado] of [
   ['Visualizações intencionais', 'intenc'],
   ['Duração média da visualização', 'dur'],
   ['Compartilhamentos', 'shares'],
+  ['Retenção de público', 'ret'],
+  ['Engajamento dos espectadores', 'espect'],
+  ['Marcações Gostei', 'gostei'],
   ['Inscritos recentes', undefined],
 ]) assert.equal(chaveDoCard(titulo), esperado, titulo);
 console.log('ok');
