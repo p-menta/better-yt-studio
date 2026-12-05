@@ -86,10 +86,16 @@ ytcp-navigation-drawer li:has(> ytcp-ve > a.menu-item-link[href$="/videos/upload
 
 /* canal: as seções Métricas e Conteúdo viram uma grade só */
 [data-bys-pagina=insights-canal] .ytcpSectionListRendererContents {
-  display: grid !important; grid-template-columns: 2fr 1fr; gap: 16px; align-items: stretch; position: relative;
+  display: grid !important; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; align-items: stretch; position: relative;
   grid-template-areas: "chips chips" "views agora" "views principal" "h48 principal" "h48 recente";
 }
 [data-bys-pagina=insights-canal] .ytcpSectionListRendererContents > * { grid-column: 1 / -1; } /* Público e o resto embaixo */
+/* interface nova do Studio: título e abas são seções dentro da lista (data-bys-sec=cab); ganham linhas vazias no topo
+   da grade, senão o auto-posicionamento joga elas pra baixo de tudo. minmax(0, …) acima: o gráfico desenhado antes
+   da grade fica largo e sem isso a coluna da direita vai a 0 */
+[data-bys-pagina=insights-canal] .ytcpSectionListRendererContents:has(> [data-bys-sec=cab]) { grid-template-areas: ". ." "chips chips" "views agora" "views principal" "h48 principal" "h48 recente"; }
+[data-bys-sec=cab] + [data-bys-sec=cab] { margin-top: -16px; } /* abas coladas no título, pra 48 horas caber na primeira tela */
+[data-bys-pagina=insights-canal] .ytcpSectionListRendererContents:has(> [data-bys-sec=cab] ~ [data-bys-sec=cab]) { grid-template-areas: ". ." ". ." "chips chips" "views agora" "views principal" "h48 principal" "h48 recente"; }
 [data-bys-pagina=insights-canal] :is([data-bys-sec=metricas], [data-bys-sec=conteudo]),
 [data-bys-pagina=insights-canal] :is([data-bys-sec=metricas], [data-bys-sec=conteudo]) :is(.ytcpItemSectionRendererContents, .ytcpItemSectionRendererItems, ul, li:not([data-bys-card])) { display: contents !important; }
 [data-bys-pagina=insights-canal] [data-bys-sec=metricas] .ytcpItemSectionRendererContents > yt-linear-layout-view-model { grid-area: chips; }
@@ -110,10 +116,13 @@ ytcp-navigation-drawer li:has(> ytcp-ve > a.menu-item-link[href$="/videos/upload
 }
 
 /* vídeo: métricas à esquerda, Engajamento à direita (com duração média e compartilhamentos que vêm da aba Engajamento) */
-[data-bys-pagina=insights-video] .ytcpSectionListRendererContents { display: grid !important; grid-template-columns: 2fr 1fr; column-gap: 16px; align-items: start; position: relative; }
+[data-bys-pagina=insights-video] .ytcpSectionListRendererContents { display: grid !important; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); column-gap: 16px; align-items: start; position: relative; }
 [data-bys-pagina=insights-video] .ytcpSectionListRendererContents > * { grid-column: 1 / 3; }
-[data-bys-pagina=insights-video] [data-bys-sec=metricas] { grid-column: 1; grid-row: 1; }
-[data-bys-pagina=insights-video] [data-bys-sec=engaj] { grid-column: 2; grid-row: 1; }
+[data-bys-pagina=insights-video] [data-bys-sec=metricas] { grid-column: 1; grid-row: var(--bys-linha, 1); }
+[data-bys-pagina=insights-video] [data-bys-sec=engaj] { grid-column: 2; grid-row: var(--bys-linha, 1); }
+/* título e abas da interface nova (ver o canal acima) ficam nas linhas de cima */
+[data-bys-pagina=insights-video] .ytcpSectionListRendererContents:has(> [data-bys-sec=cab]) { --bys-linha: 2; }
+[data-bys-pagina=insights-video] .ytcpSectionListRendererContents:has(> [data-bys-sec=cab] ~ [data-bys-sec=cab]) { --bys-linha: 3; }
 [data-bys-pagina=insights-video] [data-bys-sec=engaj] ul.ytcpAdaptiveCardGridViewModelHost { display: grid !important; grid-template-columns: 1fr 1fr; gap: 16px; grid-template-areas: "ret ret" "dur dur" "gostei shares" "espect espect"; }
 [data-bys-pagina=insights-video] [data-bys-sec=engaj] ul.ytcpAdaptiveCardGridViewModelHost > li:not([data-bys-card]) { grid-column: 1 / -1; }
 [data-bys-pagina=insights-video] [data-bys-sec=engaj] ul.ytcpAdaptiveCardGridViewModelHost > li { width: auto !important; margin: 0 !important; }
@@ -161,7 +170,7 @@ ytcp-navigation-drawer li:has(> ytcp-ve > a.menu-item-link[href$="/videos/upload
 @media (min-width: 1400px) {
   :is([data-bys-pagina=insights-canal] [data-bys-card=total], [data-bys-pagina=insights-canal] [data-bys-card=insc], [data-bys-pagina=insights-canal] [data-bys-card=tempo],
       [data-bys-pagina=insights-video] [data-bys-card=tempo], [data-bys-pagina=insights-video] [data-bys-card=insc]) {
-    top: -121px;
+    top: -121px; /* no título, que fica fora da lista */
     & yt-shelf-header-layout { padding: 8px 12px 0 !important; min-height: 0 !important; }
     & :is(.ytShelfHeaderLayoutHeaderRow, .ytShelfHeaderLayoutHeaderRow > *) { min-height: 0 !important; height: auto !important; }
     & .ytShelfHeaderLayoutTrailingActions { display: none !important; } /* o ⓘ */
@@ -172,4 +181,8 @@ ytcp-navigation-drawer li:has(> ytcp-ve > a.menu-item-link[href$="/videos/upload
     & .ytcpSimpleMetricMainContent { flex-wrap: nowrap !important; align-items: center; gap: 6px; }
     & .ytcpSimpleMetricValue, & .ytcpSimpleMetricValue * { font-size: 20px !important; line-height: 26px !important; white-space: nowrap !important; }
   }
+}
+/* interface nova: o título é a primeira seção da própria lista, então os cards descem pra linha dele */
+@media (min-width: 1400px) {
+  .ytcpSectionListRendererContents:has(> [data-bys-sec=cab]) :is([data-bys-card=total], [data-bys-card=insc], [data-bys-card=tempo]) { top: 18px; }
 }

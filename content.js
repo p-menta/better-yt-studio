@@ -98,8 +98,16 @@ function insights() {
   if (!pagina) return;
 
   // "outra" é revista porque o texto "Gerado por IA" pode chegar depois do título
-  for (const s of $$('ytcp-section-list-renderer ytcp-item-section-renderer:is(:not([data-bys-sec]), [data-bys-sec=outra])')) {
+  const secoes = $$('ytcp-section-list-renderer ytcp-item-section-renderer');
+  const met = secoes.find((s) => titulo(s).startsWith('Principais métricas'));
+  for (const s of secoes) {
+    if (s.dataset.bysSec && s.dataset.bysSec !== 'outra') continue;
     const t = titulo(s);
+    // a interface nova do Studio põe o título e as abas dentro da lista, antes das métricas, como seções sem card
+    if (!s.querySelector('yt-card-view-model, yt-suspense-view-model')) {
+      if (!met) continue; // ainda carregando, decide depois
+      if (met.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_PRECEDING) { s.dataset.bysSec = 'cab'; continue; }
+    }
     if ((s.innerText || '').includes('Gerado por IA')) s.dataset.bysSec = 'ia'; // relatório do Gemini
     else if (t.startsWith('Principais métricas')) s.dataset.bysSec = 'metricas';
     else if (t.startsWith('Engajamento')) s.dataset.bysSec = 'engaj';
