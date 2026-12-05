@@ -215,9 +215,84 @@ function engajamento(video) {
   copias.lis.forEach(repor);
 }
 
+// ---------- Canais ao lado do Criar ----------
+// A lista de canais só existe na página depois que o menu "Mudar de conta" abre. Na primeira vez que ele abre,
+// guardo nome, @ e foto no localStorage do Studio (fica no navegador, não vai pra lugar nenhum).
+// Clicar num avatar abre esse mesmo menu e clica no canal, igual você faria na mão.
+const CHAVE = 'bys-canais';
+const baseFoto = (url) => (url || '').split('=')[0]; // a mesma foto vem em tamanhos diferentes (=s48, =s88...)
+
+function lerCanais() {
+  try { return JSON.parse(localStorage.getItem(CHAVE)) || null; } catch { return null; }
+}
+
+function guardarCanais() {
+  const itens = $$('ytd-account-item-renderer').filter((a) => a.offsetParent);
+  if (!itens.length || itens.some((a) => !a.querySelector('img#img')?.src)) return; // menu fechado ou fotos carregando
+  // o canal principal da conta usa no topo uma foto diferente da do menu; guardo a do topo quando ele é o atual
+  const antes = lerCanais() || [];
+  const atual = baseFoto($('#avatar-btn img')?.src);
+  const canais = itens.map((a) => {
+    const linhas = a.innerText.split('\n').map((s) => s.trim()).filter(Boolean);
+    const handle = linhas.find((s) => s.startsWith('@')) || '';
+    const topo = a.querySelector('#selected:not([hidden])') ? atual : antes.find((c) => c.handle === handle)?.topo;
+    return { nome: linhas[0], handle, foto: a.querySelector('img#img').src, topo };
+  });
+  const json = JSON.stringify(canais);
+  if (localStorage.getItem(CHAVE) !== json) localStorage.setItem(CHAVE, json);
+}
+
+async function esperarAte(fn) {
+  for (let i = 0; i < 30; i++) {
+    const r = fn();
+    if (r) return r;
+    await new Promise((ok) => setTimeout(ok, 100));
+  }
+}
+
+// abre Conta > Mudar de conta; com handle, clica no canal (o Studio recarrega já nele)
+async function menuDeContas(handle) {
+  $('#avatar-btn')?.click();
+  const link = await esperarAte(() => $$('ytd-compact-link-renderer').find((e) => e.offsetParent && /Mudar de conta|Switch account/.test(e.innerText)));
+  if (!link) return;
+  (link.querySelector('tp-yt-paper-item') || link).click();
+  if (!handle) return;
+  const item = await esperarAte(() => $$('ytd-account-item-renderer').find((a) => a.offsetParent && a.innerText.includes(handle)));
+  (item?.querySelector('tp-yt-paper-icon-item') || item)?.click(); // se o canal sumiu da conta, o menu fica aberto
+}
+
+function canais() {
+  guardarCanais();
+  const criar = $('ytcp-button.ytcpAppHeaderCreateIcon');
+  if (!criar) return;
+  let box = $('.bys-canais');
+  if (!box) criar.after((box = el('div', { class: 'bys-canais' })));
+  else if (box.previousElementSibling !== criar) criar.after(box);
+
+  const lista = lerCanais();
+  const atual = baseFoto($('#avatar-btn img')?.src);
+  const outros = (lista || []).filter((c) => baseFoto(c.foto) !== atual && c.topo !== atual);
+  const versao = lista ? JSON.stringify(outros) : 'aviso';
+  if (box.dataset.versao === versao) return;
+  box.dataset.versao = versao;
+
+  if (!lista) {
+    const b = el('button', { class: 'bys-canais-aviso', type: 'button', title: 'Abre o menu "Mudar de conta" uma vez pra extensão lembrar dos seus canais' }, 'Mostrar meus canais aqui');
+    b.addEventListener('click', () => menuDeContas());
+    return box.replaceChildren(b);
+  }
+  box.replaceChildren(...outros.map((c) => {
+    const b = el('button', { class: 'bys-canal', type: 'button', title: `${c.nome} ${c.handle}`, 'aria-label': `Trocar pro canal ${c.nome}` },
+      el('img', { src: c.foto, alt: '', width: 32, height: 32 }));
+    b.addEventListener('click', () => menuDeContas(c.handle));
+    return b;
+  }));
+}
+
 // ---------- Loop ----------
 // shortcut: checa a página a cada 400 ms em vez de ouvir a navegação interna do Studio; trocar se pesar.
 setInterval(() => {
   sidebar();
   insights();
+  canais();
 }, 400);

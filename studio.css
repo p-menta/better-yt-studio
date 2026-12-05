@@ -186,3 +186,14 @@ ytcp-navigation-drawer li:has(> ytcp-ve > a.menu-item-link[href$="/videos/upload
 @media (min-width: 1400px) {
   .ytcpSectionListRendererContents:has(> [data-bys-sec=cab]) :is([data-bys-card=total], [data-bys-card=insc], [data-bys-card=tempo]) { top: 18px; }
 }
+
+/* Canais ao lado do Criar (content.js guarda a lista na primeira vez que o menu "Mudar de conta" abre) */
+.bys-canais { display: flex; align-items: center; gap: 8px; margin: 0 8px; color: var(--yt-sys-color-baseline--text-primary, currentColor); } /* o cabeçalho não define cor; essa variável segue o tema */
+.bys-canal { padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; line-height: 0; opacity: .85; }
+.bys-canal img { width: 32px; height: 32px; border-radius: 50%; display: block; }
+.bys-canal:hover, .bys-canal:focus-visible { opacity: 1; outline: 2px solid currentColor; outline-offset: 2px; }
+.bys-canais-aviso {
+  height: 36px; padding: 0 12px; border-radius: 18px; cursor: pointer; color: inherit; background: none;
+  border: 1px dashed color-mix(in srgb, currentColor 40%, transparent); font: 500 13px/20px Roboto, Arial, sans-serif; white-space: nowrap;
+}
+.bys-canais-aviso:hover { background: color-mix(in srgb, currentColor 8%, transparent); }

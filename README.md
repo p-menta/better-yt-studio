@@ -11,9 +11,10 @@ O que muda:
 - **Conteúdo**: a coluna de avisos ficou estreita, a de visibilidade virou só o ícone e a data não corta mais
 - **Ganhos**: o quanto falta pra monetizar (inscritos, horas, views de Shorts) fica no topo, os dois níveis lado a lado
 - **Insights do canal**: sem o resumo de IA. Total de inscritos, inscritos do período e tempo de exibição sobem pro lado do título (só em tela com 1400px ou mais), views de 48h embaixo do gráfico, e na direita assistidos agora, conteúdo principal e desempenho do último vídeo
+- **Troca de canal**: os seus canais viram avatares do lado do Criar, um clique troca. Na primeira vez aparece um botão "Mostrar meus canais aqui" que abre o menu Mudar de conta, e a lista fica guardada
 - **Insights do vídeo**: tempo de exibição e inscritos pequenos do lado do Modo avançado. Na esquerda, visualizações e visualizações intencionais do mesmo tamanho, com views de 60 minutos e de onde vieram os espectadores do lado. Na direita, retenção, duração média, gostei e compartilhamentos lado a lado, e o engajamento dos espectadores embaixo. Intencionais, duração média e compartilhamentos só existiam na aba Engajamento
 
-Não lê nada seu nem manda nada pra lugar nenhum, só reorganiza o que o Studio já mostra. A maior parte é CSS. O `content.js` cria os dois itens do menu e marca os cards dos Insights pelo título pra o CSS saber onde colocar cada um.
+Não manda nada pra lugar nenhum, só reorganiza o que o Studio já mostra. A única coisa que ela guarda é a lista de canais (nome, @ e foto), no `localStorage` do próprio Studio, no seu navegador. Os avatares abrem o menu do Studio e clicam no canal, igual você faria. A maior parte é CSS. O `content.js` cria os dois itens do menu e marca os cards dos Insights pelo título pra o CSS saber onde colocar cada um.
 
 A única coisa que ela carrega por conta própria: na visão geral de um vídeo, abre a aba Engajamento escondida, espera o Studio montar os cards e copia os três que faltam. Essas cópias são uma foto, então não têm tooltip e não mudam se você trocar o período ali em cima.
 
@@ -32,6 +33,7 @@ O YouTube muda o Studio de vez em quando. O que pode acontecer:
 
 - Painel: a ordem depende do `test-id` dos cards. Se renomearem, o card vai pro fim, nada some
 - Insights: os cards são achados pelo título em português. Com o Studio em outro idioma eles só ficam no lugar original
+- Insights: o Studio está testando uma interface nova (título e abas viram botões grandes). Funciona nas duas, mas se mudarem de novo é aqui que quebra
 
 Abre uma issue que eu arrumo. Se mexer nos títulos, roda `node teste-titulos.js`.
 
