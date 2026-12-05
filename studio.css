@@ -18,3 +18,67 @@ ytcd-card[test-id^="channel-dashboard-snapshot"]       { order: 2; }
 ytcd-card[test-id^="channel-dashboard-recent-video"]   { order: 3; }
 ytcd-card[test-id^="channel-dashboard-comment"]        { order: 4; }
 ytcd-card[test-id^="channel-dashboard-recent-activ"]   { order: 5; }
+
+/* Conteúdo: Avisos estreita, Visibilidade só o ícone (globo = público, corrente = não listado, cadeado = privado), Data sem cortar */
+.tablecell-restrictions { flex: 0 0 72px !important; min-width: 0 !important; overflow: hidden; padding: 0 8px !important; }
+.tablecell-visibility { flex: 0 0 56px !important; min-width: 0 !important; overflow: hidden; padding: 0 8px !important; justify-content: center; }
+.tablecell-visibility .label-span { display: none !important; }
+.tablecell-visibility.cell-header { font-size: 0 !important; }
+.tablecell-date { flex: 0 0 150px !important; }
+
+/* Sidebar: itens Vídeos e Shorts criados pelo content.js, imitando os do Studio */
+.bys-item { display: block; text-decoration: none; color: inherit; }
+.bys-item-box { display: flex; align-items: center; height: 40px; padding: 8px 8px 8px 4px; margin: 0 12px; border-radius: 8px; box-sizing: border-box; font: 400 14px/20px Roboto, Arial, sans-serif; }
+.bys-item-box svg { flex: none; margin-right: 24px; }
+.bys-item:hover .bys-item-box { background: color-mix(in srgb, currentColor 6%, transparent); }
+.bys-ativo .bys-item-box { background: color-mix(in srgb, currentColor 10%, transparent); font-weight: 500; }
+/* em Vídeos/Shorts o "Outros conteúdos" (que é o item original) não fica marcado */
+a.bys-apagado tp-yt-paper-icon-item.iron-selected { background: transparent !important; }
+a.bys-apagado tp-yt-paper-icon-item.iron-selected .nav-item-text { font-weight: 400 !important; }
+
+/* Ganhos: os dois níveis lado a lado com a Qualificação no topo; propaganda dos recursos vai pra baixo */
+.tiered-prepartner-double-column { max-width: none !important; }
+.tiered-prepartner-single-column { display: grid !important; grid-template-columns: 1fr 1fr; column-gap: 24px; align-items: start; flex: 3 1 0% !important; }
+.tiered-prepartner-single-column > ps-dom-if { display: none; }
+.tiered-prepartner-single-column > .first-tier-title-section { grid-area: 1 / 1; }
+.tiered-prepartner-single-column > .second-tier-title-section { grid-area: 1 / 2; margin-top: 0 !important; }
+.tiered-prepartner-single-column > ytpp-eligibility-stats:nth-of-type(1) { grid-area: 2 / 1; }
+.tiered-prepartner-single-column > ytpp-eligibility-stats:nth-of-type(2) { grid-area: 2 / 2; }
+.tiered-prepartner-single-column > ytpp-signup-eligibility-notification { grid-area: 3 / 1 / 3 / 3; }
+.tiered-prepartner-single-column > ytpp-monetization-stream-panels:nth-of-type(1) { grid-area: 4 / 1; }
+.tiered-prepartner-single-column > ytpp-monetization-stream-panels:nth-of-type(2) { grid-area: 4 / 2; }
+.tiered-prepartner-single-column > .note { grid-area: 5 / 1 / 5 / 3; }
+.tiered-prepartner-single-column > ytpp-support-tools-and-resources { grid-area: 6 / 1 / 6 / 3; }
+
+/* Insights: content.js marca seções (data-bys-sec) e cards (data-bys-card) pelo título */
+[data-bys-sec=ia] { display: none !important; } /* relatório do Gemini */
+ul.bys-topo { display: grid !important; gap: 16px; align-items: stretch; }
+ul.bys-topo li:not([data-bys-card]), ul.bys-topo ul { display: contents !important; }
+ul.bys-topo li[data-bys-card] { width: auto !important; margin: 0 !important; display: flex !important; flex-direction: column; min-width: 0; }
+ul.bys-topo li[data-bys-card] > * { flex: 1; }
+ul.bys-topo li[data-bys-card=views] { grid-area: views; }
+ul.bys-topo li[data-bys-card=tempo] { grid-area: tempo; }
+ul.bys-topo li[data-bys-card=insc] { grid-area: insc; }
+ul.bys-topo li[data-bys-card=total] { grid-area: total; }
+ul.bys-topo li[data-bys-card=h48] { grid-area: h48; }
+ul.bys-topo li[data-bys-card=h60] { grid-area: h60; }
+ul.bys-topo li[data-bys-card=agora] { grid-area: agora; }
+ul.bys-topo li[data-bys-card=fontes] { grid-area: fontes; }
+
+/* canal: inscritos (total e do período) no topo à direita */
+[data-bys-pagina=insights-canal] ul.bys-topo {
+  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-areas: "views total insc" "views h48 h48" "views agora agora" "tempo agora agora";
+}
+
+/* vídeo: métricas à esquerda, Engajamento (retenção, engajamento, gostei) empilhado à direita */
+[data-bys-pagina=insights-video] .ytcpSectionListRendererContents { display: grid !important; grid-template-columns: 2fr 1fr; column-gap: 16px; align-items: start; }
+[data-bys-pagina=insights-video] .ytcpSectionListRendererContents > * { grid-column: 1 / 3; }
+[data-bys-pagina=insights-video] [data-bys-sec=metricas] { grid-column: 1; grid-row: 1; }
+[data-bys-pagina=insights-video] [data-bys-sec=engaj] { grid-column: 2; grid-row: 1; }
+[data-bys-pagina=insights-video] [data-bys-sec=engaj] ul.ytcpAdaptiveCardGridViewModelHost { display: flex !important; flex-direction: column; gap: 16px; }
+[data-bys-pagina=insights-video] [data-bys-sec=engaj] ul.ytcpAdaptiveCardGridViewModelHost > li { width: auto !important; margin: 0 !important; }
+[data-bys-pagina=insights-video] ul.bys-topo {
+  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-areas: "views views h60" "views views fontes" "tempo insc fontes";
+}

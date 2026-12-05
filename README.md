@@ -2,14 +2,18 @@
 
 Extensão pro Chrome que arruma o layout do YouTube Studio.
 
-Me irritava abrir o painel do canal num monitor grande e ver tudo espremido em duas colunas na esquerda, com metade da tela vazia. Então fiz isso aqui.
+Me irritava abrir o painel do canal num monitor grande e ver tudo espremido em duas colunas na esquerda, com metade da tela vazia. Comecei arrumando isso e fui mexendo no resto.
 
-Por enquanto só mexe no **Painel do canal**:
+O que muda:
 
-- os cards ocupam a largura toda da tela (no meu monitor cabem 4 lado a lado)
-- a ordem fica: estatísticas, último short, vídeos publicados, comentários, e o resto vai pro fim
+- **Painel**: os cards usam a largura toda (no meu monitor cabem 4 lado a lado), em ordem: estatísticas, último short, vídeos publicados, comentários
+- **Menu lateral**: Vídeos e Shorts viraram itens próprios, sem precisar entrar em Conteúdo e trocar de aba. O Conteúdo antigo ficou como "Outros conteúdos"
+- **Conteúdo**: a coluna de avisos ficou estreita, a de visibilidade virou só o ícone e a data não corta mais
+- **Ganhos**: o quanto falta pra monetizar (inscritos, horas, views de Shorts) fica no topo, os dois níveis lado a lado
+- **Insights do canal**: sem o resumo de IA, e total de inscritos + inscritos do período no canto de cima
+- **Insights do vídeo**: retenção, engajamento e gostei do lado das métricas principais, sem precisar rolar
 
-É só CSS. Não tem JavaScript, não faz nenhuma requisição e não lê nenhum dado seu. Dá pra conferir: são dois arquivos.
+Não faz nenhuma requisição e não lê nada seu, só reorganiza o que o Studio já mostra. A maior parte é CSS. O `content.js` só cria os dois itens do menu e marca os cards dos Insights pelo título pra o CSS saber onde colocar cada um.
 
 ## Instalar
 
@@ -18,15 +22,16 @@ Por enquanto só mexe no **Painel do canal**:
 3. Liga o **Modo do desenvolvedor** no canto
 4. **Carregar sem compactação** e escolhe a pasta
 
-Pra mudar alguma coisa é só editar o `studio.css` e clicar no ↻ da extensão.
+Pra mudar alguma coisa é só editar o `studio.css` ou o `content.js` e clicar no ↻ da extensão.
 
 ## Se quebrar
 
-O YouTube muda o Studio de vez em quando. A ordem dos cards depende do atributo `test-id` deles. Se renomearem, o card só vai pro fim da lista, nada some. Abre uma issue que eu arrumo.
+O YouTube muda o Studio de vez em quando. O que pode acontecer:
 
-## Próximos
+- Painel: a ordem depende do `test-id` dos cards. Se renomearem, o card vai pro fim, nada some
+- Insights: os cards são achados pelo título em português. Com o Studio em outro idioma eles só ficam no lugar original
 
-Quero mexer na página de Conteúdo e nos Insights também. Ideia ou PR é bem-vindo.
+Abre uma issue que eu arrumo. Se mexer nos títulos, roda `node teste-titulos.js`.
 
 ---
 
