@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "better-yt-studio",
   "version": "0.2",
-  "description": "Reorganiza o layout do YouTube Studio. Só mexe no que já está na página, sem fazer requisição.",
+  "description": "Reorganiza o layout do YouTube Studio.",
   "content_scripts": [
     {
       "matches": [

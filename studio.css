@@ -77,6 +77,9 @@ ytcp-navigation-drawer li:has(> ytcp-ve > a.menu-item-link[href$="/videos/upload
 [data-bys-card=fontes] { grid-area: fontes; }
 [data-bys-card=principal] { grid-area: principal; }
 [data-bys-card=recente] { grid-area: recente; }
+[data-bys-card=intenc] { grid-area: intenc; }
+[data-bys-card=dur] { grid-area: dur; }
+[data-bys-card=shares] { grid-area: shares; }
 
 /* canal: as seções Métricas e Conteúdo viram uma grade só */
 [data-bys-pagina=insights-canal] .ytcpSectionListRendererContents {
@@ -104,11 +107,24 @@ ytcp-navigation-drawer li:has(> ytcp-ve > a.menu-item-link[href$="/videos/upload
 }
 
 /* vídeo: métricas à esquerda, Engajamento (retenção, engajamento, gostei) empilhado à direita */
-[data-bys-pagina=insights-video] .ytcpSectionListRendererContents { display: grid !important; grid-template-columns: 2fr 1fr; column-gap: 16px; align-items: start; }
+[data-bys-pagina=insights-video] .ytcpSectionListRendererContents { display: grid !important; grid-template-columns: 2fr 1fr; column-gap: 16px; align-items: start; position: relative; }
 [data-bys-pagina=insights-video] .ytcpSectionListRendererContents > * { grid-column: 1 / 3; }
 [data-bys-pagina=insights-video] [data-bys-sec=metricas] { grid-column: 1; grid-row: 1; }
 [data-bys-pagina=insights-video] [data-bys-sec=engaj] { grid-column: 2; grid-row: 1; }
 [data-bys-pagina=insights-video] [data-bys-sec=engaj] ul.ytcpAdaptiveCardGridViewModelHost { display: flex !important; flex-direction: column; gap: 16px; }
 [data-bys-pagina=insights-video] [data-bys-sec=engaj] ul.ytcpAdaptiveCardGridViewModelHost > li { width: auto !important; margin: 0 !important; }
-[data-bys-pagina=insights-video] ul.bys-topo { display: grid !important; gap: 16px; align-items: stretch; grid-template-columns: 1fr 1fr 1fr; grid-template-areas: "views views h60" "views views fontes" "tempo insc fontes"; }
+[data-bys-pagina=insights-video] ul.bys-topo { display: grid !important; gap: 16px; align-items: stretch; grid-template-columns: 1fr 1fr 1fr; grid-template-areas: "views views h60" "views views h60" "intenc intenc dur" "intenc intenc shares" "fontes fontes fontes";
+  grid-template-rows: 1fr 1fr 1fr 1fr auto; } /* 4 linhas iguais: Visualizações e Intencionais ficam do mesmo tamanho */
 [data-bys-pagina=insights-video] ul.bys-topo li:not([data-bys-card]), [data-bys-pagina=insights-video] ul.bys-topo ul { display: contents !important; }
+/* a aba Engajamento escondida de onde saem as cópias */
+.bys-iframe { position: fixed; left: -10000px; top: 0; width: 1600px; height: 1000px; border: 0; pointer-events: none; }
+/* intencionais, duração média e compartilhamentos vêm da aba Engajamento (ver content.js); mesma altura de gráfico pros dois ficarem simétricos */
+[data-bys-pagina=insights-video] [data-bys-card=views] :is(.ytcpAplosLineChartChartContainer, ytcp-aplos-line-chart, ytcp-line-chart-view-model) { height: 230px !important; }
+[data-bys-pagina=insights-video] :is([data-bys-card=tempo], [data-bys-card=insc]) { grid-area: auto; }
+/* tempo de exibição e inscritos no cabeçalho, à esquerda do Modo avançado. shortcut: px a partir da direita, igual ao do canal */
+@media (min-width: 1400px) {
+  [data-bys-pagina=insights-video] ytcp-section-list-renderer { overflow: visible !important; }
+  [data-bys-pagina=insights-video] :is([data-bys-card=tempo], [data-bys-card=insc]) { position: absolute; top: -138px; width: 180px !important; z-index: 1; }
+  [data-bys-pagina=insights-video] [data-bys-card=insc] { right: 150px; }
+  [data-bys-pagina=insights-video] [data-bys-card=tempo] { right: 342px; width: 280px !important; }
+}

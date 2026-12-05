@@ -17,6 +17,9 @@ for (const [titulo, esperado] of [
   ['Inscritos', 'insc'],
   ['Total de inscritos', 'total'],
   ['Assistidos agora mesmo', 'agora'],
+  ['Visualizações intencionais', 'intenc'],
+  ['Duração média da visualização', 'dur'],
+  ['Compartilhamentos', 'shares'],
   ['Inscritos recentes', undefined],
 ]) assert.equal(chaveDoCard(titulo), esperado, titulo);
 console.log('ok');

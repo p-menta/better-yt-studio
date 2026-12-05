@@ -11,9 +11,11 @@ O que muda:
 - **Conteúdo**: a coluna de avisos ficou estreita, a de visibilidade virou só o ícone e a data não corta mais
 - **Ganhos**: o quanto falta pra monetizar (inscritos, horas, views de Shorts) fica no topo, os dois níveis lado a lado
 - **Insights do canal**: sem o resumo de IA. Total de inscritos, inscritos do período e tempo de exibição sobem pro lado do título (só em tela com 1400px ou mais), views de 48h embaixo do gráfico, e na direita assistidos agora, conteúdo principal e desempenho do último vídeo
-- **Insights do vídeo**: retenção, engajamento e gostei do lado das métricas principais, sem precisar rolar
+- **Insights do vídeo**: retenção, engajamento e gostei do lado das métricas principais. Tempo de exibição e inscritos sobem pro lado do Modo avançado, e as visualizações intencionais, a duração média e os compartilhamentos (que só existiam na aba Engajamento) aparecem na visão geral, com intencionais embaixo de visualizações no mesmo tamanho
 
-Não faz nenhuma requisição e não lê nada seu, só reorganiza o que o Studio já mostra. A maior parte é CSS. O `content.js` só cria os dois itens do menu e marca os cards dos Insights pelo título pra o CSS saber onde colocar cada um.
+Não lê nada seu nem manda nada pra lugar nenhum, só reorganiza o que o Studio já mostra. A maior parte é CSS. O `content.js` cria os dois itens do menu e marca os cards dos Insights pelo título pra o CSS saber onde colocar cada um.
+
+A única coisa que ela carrega por conta própria: na visão geral de um vídeo, abre a aba Engajamento escondida, espera o Studio montar os cards e copia os três que faltam. Essas cópias são uma foto, então não têm tooltip e não mudam se você trocar o período ali em cima.
 
 ## Instalar
 
