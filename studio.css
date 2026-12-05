@@ -1,0 +1,20 @@
+/* Painel do canal: as 3 colunas fixas de 394px viram um grid que usa a largura toda */
+ytcd-channel-dashboard div.cards {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 24px;
+  align-items: start;
+  max-width: none !important;
+  padding: 0 24px;
+  box-sizing: border-box;
+}
+ytcd-channel-dashboard ytcd-card-column { display: contents !important; }
+ytcd-channel-dashboard ytcd-card[test-id] { width: auto !important; margin: 0 !important; }
+
+/* Ordem por importância (o que se olha primeiro fica em cima à esquerda) */
+ytcd-card[test-id] { order: 9; } /* resto (dicas, posts, novidades) no fim; precisa vir antes das regras abaixo */
+ytcd-card[test-id^="channel-dashboard-facts"]          { order: 1; }
+ytcd-card[test-id^="channel-dashboard-snapshot"]       { order: 2; }
+ytcd-card[test-id^="channel-dashboard-recent-video"]   { order: 3; }
+ytcd-card[test-id^="channel-dashboard-comment"]        { order: 4; }
+ytcd-card[test-id^="channel-dashboard-recent-activ"]   { order: 5; }
