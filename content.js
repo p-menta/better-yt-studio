@@ -2,7 +2,7 @@
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-// ---------- Sidebar: Vídeos / Shorts / Outros conteúdos ----------
+// ---------- Sidebar: Vídeos e Shorts no lugar de Conteúdo ----------
 
 const ICONES = {
   upload: 'M4 5h16a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V7a2 2 0 012-2Zm0 2v10h16V7H4Zm6 2 5 3-5 3V9Z',
@@ -44,18 +44,24 @@ function criarItem(base, tipo, nome) {
 
 function sidebar() {
   const orig = linkConteudo();
-  if (!orig) return;
-  if (!$('[data-bys]')) {
-    const base = orig.getAttribute('href').replace(/\/videos\/upload$/, '');
-    const li = orig.closest('li');
-    li.before(criarItem(base, 'upload', 'Vídeos'), criarItem(base, 'short', 'Shorts'));
-  }
-  const txt = $('.nav-item-text', orig);
-  if (txt && txt.textContent !== 'Outros conteúdos') txt.textContent = 'Outros conteúdos';
+  const meus = $$('[data-bys]').map((a) => a.closest('li'));
+  // o Studio reaproveita os <li> quando troca de menu (ex.: menu de um vídeo), então nada de marcar os dele:
+  // o Conteúdo original some só pelo CSS, e os nossos itens saem quando o menu não tem Conteúdo
+  if (!orig) return meus.forEach((li) => li.remove());
 
-  const aba = location.pathname.match(/\/videos\/(upload|short)/)?.[1];
+  const li = orig.closest('li');
+  if (meus.length !== 2) {
+    const base = orig.getAttribute('href').replace(/\/videos\/upload$/, '');
+    meus.forEach((m) => m.remove());
+    li.before(criarItem(base, 'upload', 'Vídeos'), criarItem(base, 'short', 'Shorts'));
+  } else if (li.previousElementSibling !== meus[1]) {
+    li.before(...meus); // a lista foi reordenada
+  }
+
+  // Shorts na aba de Shorts; as outras abas (ao vivo, posts, playlists...) contam como Vídeos
+  const p = location.pathname;
+  const aba = /\/videos\/short/.test(p) ? 'short' : /\/(videos|content)\//.test(p) ? 'upload' : null;
   $$('[data-bys]').forEach((a) => a.classList.toggle('bys-ativo', a.dataset.bys === aba));
-  orig.classList.toggle('bys-apagado', !!aba);
 }
 
 // ---------- Insights (canal e vídeo) ----------
@@ -65,7 +71,9 @@ function sidebar() {
 const CARDS = [
   ['Visualizações em 48 horas', 'h48'],
   ['Visualizações em 60 minutos', 'h60'],
-  ['Como os espectadores encontraram…', 'fontes'], // … = começa com ("este Shorts" / "este vídeo")
+  ['Como os espectadores encontra…', 'fontes'], // … = começa com ("encontram seu conteúdo", "encontraram este Shorts")
+  ['Conteúdo principal', 'principal'],
+  ['Desempenho recente do vídeo', 'recente'],
   ['Assistidos agora mesmo', 'agora'],
   ['Total de inscritos', 'total'],
   ['Tempo de exibição…', 'tempo'], // "(horas)"
@@ -88,12 +96,12 @@ function insights() {
     if ((s.innerText || '').includes('Gerado por IA')) s.dataset.bysSec = 'ia'; // relatório do Gemini
     else if (t.startsWith('Principais métricas')) s.dataset.bysSec = 'metricas';
     else if (t.startsWith('Engajamento')) s.dataset.bysSec = 'engaj';
+    else if (t.startsWith('Conteúdo')) s.dataset.bysSec = 'conteudo';
     else if (t) s.dataset.bysSec = 'outra';
   }
   const topo = $('[data-bys-sec=metricas] ul.ytcpAdaptiveCardGridViewModelHost');
-  if (!topo) return;
-  topo.classList.add('bys-topo');
-  for (const li of $$('li:not([data-bys-card])', topo)) {
+  if (topo) topo.classList.add('bys-topo');
+  for (const li of $$('[data-bys-sec=metricas] li:not([data-bys-card]), [data-bys-sec=conteudo] li:not([data-bys-card])')) {
     if (!li.querySelector(':scope > yt-card-view-model, :scope > yt-suspense-view-model')) continue;
     const k = chaveDoCard(titulo(li));
     if (k) li.dataset.bysCard = k;

@@ -19,6 +19,20 @@ ytcd-card[test-id^="channel-dashboard-recent-video"]   { order: 3; }
 ytcd-card[test-id^="channel-dashboard-comment"]        { order: 4; }
 ytcd-card[test-id^="channel-dashboard-recent-activ"]   { order: 5; }
 
+/* tela larga: 4 colunas, com Comentários embaixo de Vídeos publicados */
+@media (min-width: 1500px) {
+  ytcd-channel-dashboard div.cards {
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-areas: "stats short videos inscr" "stats short coment .";
+    grid-auto-flow: row dense;
+  }
+  ytcd-card[test-id^="channel-dashboard-facts"]        { grid-area: stats; }
+  ytcd-card[test-id^="channel-dashboard-snapshot"]     { grid-area: short; }
+  ytcd-card[test-id^="channel-dashboard-recent-video"] { grid-area: videos; }
+  ytcd-card[test-id^="channel-dashboard-comment"]      { grid-area: coment; }
+  ytcd-card[test-id^="channel-dashboard-recent-activ"] { grid-area: inscr; }
+}
+
 /* Conteúdo: Avisos estreita, Visibilidade só o ícone (globo = público, corrente = não listado, cadeado = privado), Data sem cortar */
 .tablecell-restrictions { flex: 0 0 72px !important; min-width: 0 !important; overflow: hidden; padding: 0 8px !important; }
 .tablecell-visibility { flex: 0 0 56px !important; min-width: 0 !important; overflow: hidden; padding: 0 8px !important; justify-content: center; }
@@ -28,13 +42,12 @@ ytcd-card[test-id^="channel-dashboard-recent-activ"]   { order: 5; }
 
 /* Sidebar: itens Vídeos e Shorts criados pelo content.js, imitando os do Studio */
 .bys-item { display: block; text-decoration: none; color: inherit; }
-.bys-item-box { display: flex; align-items: center; height: 40px; padding: 8px 8px 8px 4px; margin: 0 12px; border-radius: 8px; box-sizing: border-box; font: 400 14px/20px Roboto, Arial, sans-serif; }
+.bys-item-box { display: flex; align-items: center; height: 40px; padding: 8px 8px 8px 12px; margin: 0 12px; border-radius: 8px; box-sizing: border-box; font: 400 14px/20px Roboto, Arial, sans-serif; }
 .bys-item-box svg { flex: none; margin-right: 24px; }
 .bys-item:hover .bys-item-box { background: color-mix(in srgb, currentColor 6%, transparent); }
 .bys-ativo .bys-item-box { background: color-mix(in srgb, currentColor 10%, transparent); font-weight: 500; }
-/* em Vídeos/Shorts o "Outros conteúdos" (que é o item original) não fica marcado */
-a.bys-apagado tp-yt-paper-icon-item.iron-selected { background: transparent !important; }
-a.bys-apagado tp-yt-paper-icon-item.iron-selected .nav-item-text { font-weight: 400 !important; }
+/* Conteúdo original some (continua na página porque é ele que faz a navegação interna); as abas dele ficam no topo da página de Vídeos */
+ytcp-navigation-drawer li:has(> ytcp-ve > a.menu-item-link[href$="/videos/upload"]:not([data-bys])) { display: none !important; }
 
 /* Ganhos: os dois níveis lado a lado com a Qualificação no topo; propaganda dos recursos vai pra baixo */
 .tiered-prepartner-double-column { max-width: none !important; }
@@ -52,23 +65,42 @@ a.bys-apagado tp-yt-paper-icon-item.iron-selected .nav-item-text { font-weight: 
 
 /* Insights: content.js marca seções (data-bys-sec) e cards (data-bys-card) pelo título */
 [data-bys-sec=ia] { display: none !important; } /* relatório do Gemini */
-ul.bys-topo { display: grid !important; gap: 16px; align-items: stretch; }
-ul.bys-topo li:not([data-bys-card]), ul.bys-topo ul { display: contents !important; }
-ul.bys-topo li[data-bys-card] { width: auto !important; margin: 0 !important; display: flex !important; flex-direction: column; min-width: 0; }
-ul.bys-topo li[data-bys-card] > * { flex: 1; }
-ul.bys-topo li[data-bys-card=views] { grid-area: views; }
-ul.bys-topo li[data-bys-card=tempo] { grid-area: tempo; }
-ul.bys-topo li[data-bys-card=insc] { grid-area: insc; }
-ul.bys-topo li[data-bys-card=total] { grid-area: total; }
-ul.bys-topo li[data-bys-card=h48] { grid-area: h48; }
-ul.bys-topo li[data-bys-card=h60] { grid-area: h60; }
-ul.bys-topo li[data-bys-card=agora] { grid-area: agora; }
-ul.bys-topo li[data-bys-card=fontes] { grid-area: fontes; }
+[data-bys-card] { width: auto !important; margin: 0 !important; display: flex !important; flex-direction: column; min-width: 0; }
+[data-bys-card] > * { flex: 1; }
+[data-bys-card=views] { grid-area: views; }
+[data-bys-card=tempo] { grid-area: tempo; }
+[data-bys-card=insc] { grid-area: insc; }
+[data-bys-card=total] { grid-area: total; }
+[data-bys-card=h48] { grid-area: h48; }
+[data-bys-card=h60] { grid-area: h60; }
+[data-bys-card=agora] { grid-area: agora; }
+[data-bys-card=fontes] { grid-area: fontes; }
+[data-bys-card=principal] { grid-area: principal; }
+[data-bys-card=recente] { grid-area: recente; }
 
-/* canal: inscritos (total e do período) no topo à direita */
-[data-bys-pagina=insights-canal] ul.bys-topo {
-  grid-template-columns: 2fr 1fr 1fr;
-  grid-template-areas: "views total insc" "views h48 h48" "views agora agora" "tempo agora agora";
+/* canal: as seções Métricas e Conteúdo viram uma grade só */
+[data-bys-pagina=insights-canal] .ytcpSectionListRendererContents {
+  display: grid !important; grid-template-columns: 2fr 1fr; gap: 16px; align-items: stretch; position: relative;
+  grid-template-areas: "chips chips" "views agora" "views principal" "h48 principal" "h48 recente";
+}
+[data-bys-pagina=insights-canal] .ytcpSectionListRendererContents > * { grid-column: 1 / -1; } /* Público e o resto embaixo */
+[data-bys-pagina=insights-canal] :is([data-bys-sec=metricas], [data-bys-sec=conteudo]),
+[data-bys-pagina=insights-canal] :is([data-bys-sec=metricas], [data-bys-sec=conteudo]) :is(.ytcpItemSectionRendererContents, .ytcpItemSectionRendererItems, ul, li:not([data-bys-card])) { display: contents !important; }
+[data-bys-pagina=insights-canal] [data-bys-sec=metricas] .ytcpItemSectionRendererContents > yt-linear-layout-view-model { grid-area: chips; }
+[data-bys-pagina=insights-canal] [data-bys-sec=conteudo] > .ytcpItemSectionRendererContents > yt-section-header-view-model { display: none !important; } /* só o "Conteúdo | Ver tudo"; os títulos dos cards ficam */
+[data-bys-pagina=insights-canal] [data-bys-card=fontes] { grid-area: auto; grid-column: 1; }
+[data-bys-pagina=insights-canal] :is([data-bys-card=views], [data-bys-card=h48]) { align-self: start; } /* não esticam junto com a coluna da direita */
+/* gráfico mais baixo pra Visualizações em 48 horas caber na primeira tela; o gráfico se redesenha com a altura nova */
+[data-bys-pagina=insights-canal] [data-bys-card=views] :is(.ytcpAplosLineChartChartContainer, ytcp-aplos-line-chart, ytcp-line-chart-view-model) { height: 230px !important; }
+[data-bys-pagina=insights-canal] :is([data-bys-card=total], [data-bys-card=insc], [data-bys-card=tempo]) { grid-area: auto; grid-column: 1 / -1; }
+/* total de inscritos, inscritos do período e tempo de exibição sobem pro cabeçalho, ao lado do título.
+   shortcut: posição em px a partir da direita; abaixo de 1400px de janela eles ficam embaixo da grade pra não cobrir o título */
+@media (min-width: 1400px) {
+  [data-bys-pagina=insights-canal] ytcp-section-list-renderer { overflow: visible !important; } /* senão corta o que sobe pro cabeçalho */
+  [data-bys-pagina=insights-canal] :is([data-bys-card=total], [data-bys-card=insc], [data-bys-card=tempo]) { position: absolute; top: -138px; width: 180px !important; z-index: 1; }
+  [data-bys-pagina=insights-canal] [data-bys-card=total] { right: 594px; }
+  [data-bys-pagina=insights-canal] [data-bys-card=insc] { right: 402px; }
+  [data-bys-pagina=insights-canal] [data-bys-card=tempo] { right: 150px; width: 240px !important; }
 }
 
 /* vídeo: métricas à esquerda, Engajamento (retenção, engajamento, gostei) empilhado à direita */
@@ -78,7 +110,5 @@ ul.bys-topo li[data-bys-card=fontes] { grid-area: fontes; }
 [data-bys-pagina=insights-video] [data-bys-sec=engaj] { grid-column: 2; grid-row: 1; }
 [data-bys-pagina=insights-video] [data-bys-sec=engaj] ul.ytcpAdaptiveCardGridViewModelHost { display: flex !important; flex-direction: column; gap: 16px; }
 [data-bys-pagina=insights-video] [data-bys-sec=engaj] ul.ytcpAdaptiveCardGridViewModelHost > li { width: auto !important; margin: 0 !important; }
-[data-bys-pagina=insights-video] ul.bys-topo {
-  grid-template-columns: 1fr 1fr 1fr;
-  grid-template-areas: "views views h60" "views views fontes" "tempo insc fontes";
-}
+[data-bys-pagina=insights-video] ul.bys-topo { display: grid !important; gap: 16px; align-items: stretch; grid-template-columns: 1fr 1fr 1fr; grid-template-areas: "views views h60" "views views fontes" "tempo insc fontes"; }
+[data-bys-pagina=insights-video] ul.bys-topo li:not([data-bys-card]), [data-bys-pagina=insights-video] ul.bys-topo ul { display: contents !important; }
