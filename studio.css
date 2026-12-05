@@ -119,6 +119,13 @@ ytcp-navigation-drawer li:has(> ytcp-ve > a.menu-item-link[href$="/videos/upload
 [data-bys-pagina=insights-video] [data-bys-sec=engaj] ul.ytcpAdaptiveCardGridViewModelHost > li { width: auto !important; margin: 0 !important; }
 [data-bys-pagina=insights-video] ul.bys-topo { display: grid !important; gap: 16px; align-items: stretch; grid-template-columns: 1fr 1fr 1fr; grid-template-areas: "views views h60" "intenc intenc fontes";
   grid-template-rows: 1fr 1fr; } /* linhas iguais: Visualizações e Intencionais ficam do mesmo tamanho */
+/* vídeo com mais de 48 h mostra "Visualizações em 48 horas" no lugar do de 60 minutos; sem isso a área
+   h48 não existe nessa grade e o card cria uma coluna extra que espreme o resto */
+[data-bys-pagina=insights-video] [data-bys-card=h48] { grid-area: h60; }
+/* coluna da direita cabendo na tela mesmo com a curva de retenção: o "Desde a publicação" de cada card
+   repete o período escolhido lá em cima, e o gráfico de retenção fica mais baixo */
+[data-bys-pagina=insights-video] [data-bys-sec=engaj] .ytShelfHeaderLayoutSublabel { display: none !important; }
+[data-bys-pagina=insights-video] [data-bys-card=ret] :is(.ytcpAplosLineChartChartContainer, ytcp-aplos-line-chart, ytcp-line-chart-view-model) { height: 90px !important; }
 [data-bys-pagina=insights-video] ul.bys-topo li:not([data-bys-card]), [data-bys-pagina=insights-video] ul.bys-topo ul { display: contents !important; }
 /* a aba Engajamento escondida de onde saem as cópias */
 .bys-iframe { position: fixed; left: -10000px; top: 0; width: 1600px; height: 1000px; border: 0; pointer-events: none; }

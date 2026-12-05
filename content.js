@@ -170,6 +170,8 @@ function engajamento(video) {
       forcar(linha, 'flex-direction', 'column');
       for (const filho of linha.children) forcar(filho, 'flex', '0 0 auto'), forcar(filho, 'width', '100%');
     }
+    // gráfico baixinho pra o par gostei/compartilhamentos não empurrar o engajamento pra fora da tela
+    achados.shares.querySelectorAll('.ytcpAplosLineChartChartContainer, ytcp-aplos-line-chart, ytcp-line-chart-view-model').forEach((e) => forcar(e, 'height', '40px'));
     iframe.ajustado = Date.now();
     return;
   }
