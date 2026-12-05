@@ -130,7 +130,24 @@ ytcp-navigation-drawer li:has(> ytcp-ve > a.menu-item-link[href$="/videos/upload
 /* a aba Engajamento escondida de onde saem as cópias */
 .bys-iframe { position: fixed; left: -10000px; top: 0; width: 1600px; height: 1000px; border: 0; pointer-events: none; }
 /* intencionais, duração média e compartilhamentos vêm da aba Engajamento (ver content.js); mesma altura de gráfico pros dois ficarem simétricos */
-[data-bys-pagina=insights-video] [data-bys-card=views] :is(.ytcpAplosLineChartChartContainer, ytcp-aplos-line-chart, ytcp-line-chart-view-model) { height: 170px !important; }
+[data-bys-pagina=insights-video] [data-bys-card=views] :is(.ytcpAplosLineChartChartContainer, ytcp-aplos-line-chart, ytcp-line-chart-view-model) { height: 140px !important; }
+/* a legenda ("Visualizações • Desempenho normal") fica dentro desse bloco e vazava pela borda do card */
+[data-bys-pagina=insights-video] [data-bys-card=views] ytcp-line-chart-view-model { margin-bottom: 36px !important; }
+/* esqueleto com rodinha enquanto a aba Engajamento escondida carrega; imita a borda, o raio e o título dos cards do Studio */
+.bys-esqueleto > div {
+  display: flex; flex-direction: column; gap: 12px; padding: 16px; box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 12px;
+  font: 700 18px/26px Roboto, Arial, sans-serif;
+}
+[data-bys-card=dur].bys-esqueleto { min-height: 88px; }
+[data-bys-card=shares].bys-esqueleto { min-height: 124px; }
+.bys-roda {
+  width: 28px; height: 28px; margin: auto; box-sizing: border-box; border-radius: 50%;
+  border: 3px solid color-mix(in srgb, currentColor 15%, transparent); border-top-color: currentColor;
+  animation: bys-gira 0.8s linear infinite;
+}
+@keyframes bys-gira { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .bys-roda { animation-duration: 2.4s; } }
 [data-bys-pagina=insights-video] :is([data-bys-card=tempo], [data-bys-card=insc]) { grid-area: auto; }
 /* tempo de exibição e inscritos no cabeçalho, à esquerda do Modo avançado. shortcut: px a partir da direita, igual ao do canal */
 @media (min-width: 1400px) {

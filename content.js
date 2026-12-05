@@ -123,8 +123,15 @@ function insights() {
 const DO_ENGAJ = ['intenc', 'dur', 'shares'];
 // intencionais vai embaixo de Visualizações; duração e compartilhamentos pra coluna da direita
 const DESTINO = { intenc: 'ul.bys-topo', dur: '[data-bys-sec=engaj] ul.ytcpAdaptiveCardGridViewModelHost', shares: '[data-bys-sec=engaj] ul.ytcpAdaptiveCardGridViewModelHost' };
-let copias = null; // { video, lis }
+const NOMES = { intenc: 'Visualizações intencionais', dur: 'Duração média da visualização', shares: 'Compartilhamentos' };
+let copias = null; // { video, lis, pronto } — até chegar, lis são os esqueletos com a rodinha
 let iframe = null; // { video, f, desde, ajustado }
+
+// card vazio no lugar certo, com o título e uma rodinha, enquanto a aba escondida carrega
+const esqueleto = (k) =>
+  el('li', { 'data-bys-card': k, class: 'bys-esqueleto' },
+    el('div', {}, el('span', {}, NOMES[k]), el('div', { class: 'bys-roda', role: 'progressbar', 'aria-label': `Carregando ${NOMES[k]}` })));
+const repor = (li) => li.isConnected || $(DESTINO[li.dataset.bysCard])?.append(li); // o Studio refaz as listas às vezes
 
 function largarEngajamento() {
   copias?.lis.forEach((li) => li.remove());
@@ -134,15 +141,22 @@ function largarEngajamento() {
 
 function engajamento(video) {
   if (DO_ENGAJ.some((k) => !$(DESTINO[k]))) return;
-  const repor = (li) => li.isConnected || $(DESTINO[li.dataset.bysCard]).append(li);
-  if (copias?.video === video) return copias.lis.forEach(repor); // o Studio refez a lista
-  if (copias || (iframe && iframe.video !== video)) largarEngajamento(); // trocou de vídeo
+  if (copias?.video !== video) {
+    largarEngajamento(); // primeira vez ou trocou de vídeo
+    copias = { video, lis: DO_ENGAJ.map(esqueleto) };
+  }
+  copias.lis.forEach(repor);
+  if (copias.pronto) return;
   if (!iframe) {
     const f = el('iframe', { src: `/video/${video}/analytics/hub_engagement`, class: 'bys-iframe', tabindex: '-1', 'aria-hidden': 'true' });
     iframe = { video, f, desde: Date.now() };
     return document.body.append(f);
   }
-  if (Date.now() - iframe.desde > 30000) return (copias = { video, lis: [] }), iframe.f.remove(), (iframe = null); // desiste
+  if (Date.now() - iframe.desde > 30000) { // desiste e tira os esqueletos
+    largarEngajamento();
+    copias = { video, lis: [], pronto: true };
+    return;
+  }
 
   const d = iframe.f.contentDocument;
   const achados = {};
@@ -160,7 +174,7 @@ function engajamento(video) {
     const forcar = (e, prop, v) => e.style.setProperty(prop, v, 'important');
     for (const k of DO_ENGAJ) if (tam[k]) forcar(achados[k], 'width', `${tam[k]}px`);
     // mesma altura de gráfico do card de Visualizações
-    achados.intenc.querySelectorAll('.ytcpAplosLineChartChartContainer, ytcp-aplos-line-chart, ytcp-line-chart-view-model').forEach((e) => forcar(e, 'height', '170px'));
+    achados.intenc.querySelectorAll('.ytcpAplosLineChartChartContainer, ytcp-aplos-line-chart, ytcp-line-chart-view-model').forEach((e) => forcar(e, 'height', '140px'));
     // nos cards pequenos o número ocupa 210px fixos do lado do gráfico: em duração aumento pra 270,
     // e compartilhamentos (meia coluna, ao lado do gostei) fica com o gráfico embaixo do número
     const numero = achados.dur.querySelector('.ytLinearLayoutFlexDirectionRow > *');
@@ -177,8 +191,10 @@ function engajamento(video) {
   }
   if (Date.now() - iframe.ajustado < 1000) return;
 
+  copias.lis.forEach((li) => li.remove()); // sai o esqueleto, entra a cópia
   copias = {
     video,
+    pronto: true,
     lis: DO_ENGAJ.map((k) => {
       const li = document.importNode(achados[k], true);
       li.style.removeProperty('width');
