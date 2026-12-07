@@ -230,6 +230,7 @@ function engajamento(video) {
 // A lista de canais só existe na página depois que o menu "Mudar de conta" abre. Na primeira vez que ele abre,
 // guardo nome, @ e foto no localStorage do Studio (fica no navegador, não vai pra lugar nenhum).
 // Clicar num avatar abre esse mesmo menu e clica no canal, igual você faria na mão.
+const TROCA_DE_CANAL = false; // desligado por enquanto; true liga de novo (a lista guardada continua lá)
 const CHAVE = 'bys-canais';
 const baseFoto = (url) => (url || '').split('=')[0]; // a mesma foto vem em tamanhos diferentes (=s48, =s88...)
 
@@ -305,5 +306,5 @@ function canais() {
 setInterval(() => {
   sidebar();
   insights();
-  canais();
+  if (TROCA_DE_CANAL) canais();
 }, 400);
