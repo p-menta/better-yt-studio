@@ -46,6 +46,9 @@ ytcd-card[test-id^="channel-dashboard-recent-activ"]   { order: 5; }
 .bys-item-box svg { flex: none; margin-right: 24px; }
 .bys-item:hover .bys-item-box { background: color-mix(in srgb, currentColor 6%, transparent); }
 .bys-ativo .bys-item-box { background: color-mix(in srgb, currentColor 10%, transparent); font-weight: 500; }
+ytcp-navigation-drawer[collapsed-nav] .bys-item .nav-item-text { display: none; } /* menu só com ícones da interface nova */
+/* na tabela o Studio também marca o Conteúdo da interface nova; fica só o destaque do nosso */
+ytcp-navigation-drawer:has(.bys-ativo) a.menu-item-link[href$="/content"]:not([data-bys]) tp-yt-paper-icon-item.iron-selected { background-color: transparent !important; }
 /* Conteúdo original some (continua na página porque é ele que faz a navegação interna); as abas dele ficam no topo da página de Vídeos */
 ytcp-navigation-drawer li:has(> ytcp-ve > a.menu-item-link[href$="/videos/upload"]:not([data-bys])) { display: none !important; }
 

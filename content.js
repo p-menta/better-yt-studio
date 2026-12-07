@@ -3,25 +3,34 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
 // ---------- Sidebar: Vídeos e Shorts no lugar de Conteúdo ----------
+// Interface antiga: Conteúdo abre direto a tabela (/videos/upload), então ele some e os dois entram no lugar.
+// Interface nova (o YouTube está liberando canal por canal): Conteúdo abre a galeria (/content), que é boa,
+// então ele fica e os dois entram embaixo.
 
 const ICONES = {
   upload: 'M4 5h16a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V7a2 2 0 012-2Zm0 2v10h16V7H4Zm6 2 5 3-5 3V9Z',
   short: 'M8 2h8a3 3 0 013 3v14a3 3 0 01-3 3H8a3 3 0 01-3-3V5a3 3 0 013-3Zm0 2a1 1 0 00-1 1v14a1 1 0 001 1h8a1 1 0 001-1V5a1 1 0 00-1-1H8Zm2 5 5 3-5 3V9Z',
 };
 
-const linkConteudo = () => $('ytcp-navigation-drawer a.menu-item-link[href$="/videos/upload"]:not([data-bys])');
+const linkConteudo = () => $('ytcp-navigation-drawer a.menu-item-link:is([href$="/videos/upload"], [href$="/content"]):not([data-bys])');
 
 function esperar(sel, fn, tentativas = 50) {
-  const el = $(sel);
+  const el = typeof sel === 'function' ? sel() : $(sel);
   if (el && el.offsetParent) return fn(el);
   if (tentativas) setTimeout(() => esperar(sel, fn, tentativas - 1), 100);
 }
 
 function ir(tipo) {
-  const aba = tipo === 'short' ? '#video-list-shorts-tab' : '#video-list-uploads-tab';
+  // abas da tabela: as da interface antiga e os chips da nova
+  const aba = tipo === 'short' ? '#video-list-shorts-tab, ytcp-chip#chip-short' : '#video-list-uploads-tab, ytcp-chip#chip-upload';
   if ($(aba)?.offsetParent) return $(aba).click();
-  linkConteudo().click(); // navegação interna do Studio, sem recarregar
-  if (tipo === 'short') esperar(aba, (el) => el.click());
+  const link = linkConteudo();
+  link.click(); // navegação interna do Studio, sem recarregar
+  if (link.getAttribute('href').endsWith('/content')) {
+    // na galeria, os botões Vídeos e Shorts do topo levam pra tabela
+    const nome = tipo === 'short' ? 'Shorts' : 'Vídeos';
+    esperar(() => $$('chip-view-model button').find((b) => b.offsetParent && b.innerText.trim() === nome), (el) => el.click());
+  } else if (tipo === 'short') esperar(aba, (el) => el.click());
 }
 
 // o Studio exige Trusted Types, então nada de innerHTML: monta elemento por elemento
@@ -34,7 +43,7 @@ function el(tag, attrs = {}, ...filhos) {
 }
 
 function criarItem(base, tipo, nome) {
-  const a = el('a', { class: 'menu-item-link bys-item', role: 'menuitem', 'data-bys': tipo, href: `${base}/videos/${tipo}` },
+  const a = el('a', { class: 'menu-item-link bys-item', role: 'menuitem', 'data-bys': tipo, href: `${base}/videos/${tipo}`, title: nome, 'aria-label': nome },
     el('div', { class: 'bys-item-box' },
       el('svg', { viewBox: '0 0 24 24', width: 24, height: 24, fill: 'currentColor', 'aria-hidden': 'true' }, el('path', { d: ICONES[tipo] })),
       el('span', { class: 'nav-item-text' }, nome)));
@@ -50,12 +59,14 @@ function sidebar() {
   if (!orig) return meus.forEach((li) => li.remove());
 
   const li = orig.closest('li');
+  const nova = orig.getAttribute('href').endsWith('/content');
   if (meus.length !== 2) {
-    const base = orig.getAttribute('href').replace(/\/videos\/upload$/, '');
+    const base = orig.getAttribute('href').replace(/\/(videos\/upload|content)$/, '');
     meus.forEach((m) => m.remove());
-    li.before(criarItem(base, 'upload', 'Vídeos'), criarItem(base, 'short', 'Shorts'));
-  } else if (li.previousElementSibling !== meus[1]) {
-    li.before(...meus); // a lista foi reordenada
+    meus.splice(0, meus.length, criarItem(base, 'upload', 'Vídeos'), criarItem(base, 'short', 'Shorts'));
+    nova ? li.after(...meus) : li.before(...meus);
+  } else if (nova ? li.nextElementSibling !== meus[0] : li.previousElementSibling !== meus[1]) {
+    nova ? li.after(...meus) : li.before(...meus); // a lista foi reordenada
   }
 
   // Shorts na aba de Shorts; as outras abas (ao vivo, posts, playlists...) contam como Vídeos
