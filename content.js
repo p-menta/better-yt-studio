@@ -12,7 +12,8 @@ const ICONES = {
   short: 'M8 2h8a3 3 0 013 3v14a3 3 0 01-3 3H8a3 3 0 01-3-3V5a3 3 0 013-3Zm0 2a1 1 0 00-1 1v14a1 1 0 001 1h8a1 1 0 001-1V5a1 1 0 00-1-1H8Zm2 5 5 3-5 3V9Z',
 };
 
-const linkConteudo = () => $('ytcp-navigation-drawer a.menu-item-link:is([href$="/videos/upload"], [href$="/content"]):not([data-bys])');
+// o "li" deixa de fora o botão de voltar do menu de um vídeo, que também aponta pra /content quando a página abre direto
+const linkConteudo = () => $('ytcp-navigation-drawer li a.menu-item-link:is([href$="/videos/upload"], [href$="/content"]):not([data-bys])');
 
 function esperar(sel, fn, tentativas = 50) {
   const el = typeof sel === 'function' ? sel() : $(sel);
