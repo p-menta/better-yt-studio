@@ -8,6 +8,7 @@ O que muda:
 
 - **Painel**: os cards usam a largura toda (no meu monitor cabem 4 lado a lado), em ordem: estatísticas, último short, vídeos publicados com os comentários embaixo, inscritos recentes
 - **Menu lateral**: Vídeos e Shorts no lugar de Conteúdo, sem precisar entrar e trocar de aba. Lives, posts e playlists continuam nas abas da página de Vídeos. Nos canais que já estão na interface nova do Studio (Conteúdo com miniaturas grandes), o Conteúdo fica e os dois entram embaixo dele
+- **Título da aba**: começa com as iniciais do canal ("NNB · Painel do canal"), pra saber qual é qual com vários abertos
 - **Conteúdo**: a coluna de avisos ficou estreita, a de visibilidade virou só o ícone e a data não corta mais
 - **Ganhos**: o quanto falta pra monetizar (inscritos, horas, views de Shorts) fica no topo, os dois níveis lado a lado
 - **Insights do canal**: sem o resumo de IA. Total de inscritos, inscritos do período e tempo de exibição sobem pro lado do título (só em tela com 1400px ou mais), views de 48h embaixo do gráfico, e na direita assistidos agora, conteúdo principal e desempenho do último vídeo

@@ -25,4 +25,11 @@ for (const [titulo, esperado] of [
   ['Marcações Gostei', 'gostei'],
   ['Inscritos recentes', undefined],
 ]) assert.equal(chaveDoCard(titulo), esperado, titulo);
+
+// iniciais do canal no título da aba
+const iniciais = eval(src.match(/const iniciais = (.*);/)[1]);
+const nomeDoCanal = eval(src.match(/const nomeDoCanal = (\(texto\) => \{[\s\S]*?\n\});/)[1]);
+for (const [nome, esperado] of [['Quintal e Obra', 'QEO'], ['Não no Brasil', 'NNB'], ['Preferência é Minha', 'PÉM'], ['Arthur P_menta', 'AP']]) assert.equal(iniciais(nome), esperado);
+assert.equal(nomeDoCanal(String.raw`x({"channelId":"UCab-_1","title":"A \"B\" \u0026 C","y":1})`), 'A "B" & C');
+assert.equal(nomeDoCanal('nada aqui'), null);
 console.log('ok');

@@ -302,9 +302,30 @@ function canais() {
   }));
 }
 
+// ---------- Iniciais do canal no título da aba ----------
+// O nome do canal não aparece nas páginas de vídeo, mas vem num script que o Studio põe em toda página que carrega.
+// Trocar de canal recarrega a página, então basta achar uma vez.
+const iniciais = (nome) => nome.trim().split(/\s+/).map((p) => [...p][0].toUpperCase()).join('');
+const nomeDoCanal = (texto) => {
+  const m = texto.match(/"channelId":"UC[\w-]+","title":("(?:[^"\\]|\\.)*")/);
+  return m && JSON.parse(m[1]);
+};
+let prefixo = '';
+
+function tituloDaAba() {
+  if (!prefixo) {
+    const nome = $$('script:not([src])').map((s) => nomeDoCanal(s.textContent)).find(Boolean);
+    if (!nome) return;
+    prefixo = `${iniciais(nome)} · `;
+  }
+  // o Studio reescreve o título a cada página
+  if (document.title && !document.title.startsWith(prefixo)) document.title = prefixo + document.title;
+}
+
 // ---------- Loop ----------
 // shortcut: checa a página a cada 400 ms em vez de ouvir a navegação interna do Studio; trocar se pesar.
 setInterval(() => {
+  tituloDaAba();
   sidebar();
   insights();
   if (TROCA_DE_CANAL) canais();
